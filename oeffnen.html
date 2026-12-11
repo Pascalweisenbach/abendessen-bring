@@ -9,10 +9,10 @@ a.k{display:block;text-align:center;background:#2c8b7d;color:#fff;padding:18px;b
 <script>
 (function () {
   var basis = location.href.split('#')[0].replace(/oeffnen\.html.*$/, '');
-  var id = (location.hash || '').slice(1);
-  if (!/^w\d+-t\d+-[ab]$/.test(id)) { document.getElementById('gericht').textContent = 'Kein Gericht angegeben.'; return; }
+  var id = (location.hash || '').slice(1).replace(/-[ab]$/, '');
+  if (!/^w\d+-t\d+$/.test(id)) { document.getElementById('gericht').textContent = 'Kein Gericht angegeben.'; return; }
   var seite = basis + id + '.html';
-  var parser = 'https://api.getbring.com/rest/bringrecipes/parser?url=' + encodeURIComponent(seite) + '&baseQuantity=3&requestedQuantity=3';
+  var parser = 'https://api.getbring.com/rest/bringrecipes/parser?url=' + encodeURIComponent(seite) + '&baseQuantity=4&requestedQuantity=4';
   var pfad = 'deeplink.getbring.com/import?type=RECIPE&src=' + encodeURIComponent(btoa(parser));
   var android = /Android/i.test(navigator.userAgent);
   var ziel = android ? 'intent://' + pfad + '#Intent;scheme=https;package=ch.publisheria.bring;end' : 'https://' + pfad;
