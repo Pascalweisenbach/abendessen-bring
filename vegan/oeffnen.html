@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>In Bring! öffnen</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#eef5f3;color:#1d2a29}h1{font-size:24px;margin:0 0 8px}p{font-size:16px;line-height:1.5}
+a.k{display:block;text-align:center;background:#2c8b7d;color:#fff;padding:18px;border-radius:14px;font-size:20px;text-decoration:none;margin:20px 0}ul{padding-left:1.2em;color:#3d4f4c}</style></head>
+<body><h1>Zutaten in Bring! übernehmen</h1><p id="gericht">Einen Moment …</p>
+<a class="k" id="los" href="#">In Bring! öffnen</a>
+<p style="font-size:14px;color:#566">Öffnet sich Bring! nicht von selbst, auf den grünen Knopf tippen.</p><ul id="liste"></ul>
+<script>
+(function () {
+  var basis = location.href.split('#')[0].replace(/oeffnen\.html.*$/, '');
+  var id = (location.hash || '').slice(1);
+  if (!/^w\d+-t\d+-[ab]$/.test(id)) { document.getElementById('gericht').textContent = 'Kein Gericht angegeben.'; return; }
+  var seite = basis + id + '.html';
+  var parser = 'https://api.getbring.com/rest/bringrecipes/parser?url=' + encodeURIComponent(seite) + '&baseQuantity=3&requestedQuantity=3';
+  var pfad = 'deeplink.getbring.com/import?type=RECIPE&src=' + encodeURIComponent(btoa(parser));
+  var android = /Android/i.test(navigator.userAgent);
+  var ziel = android ? 'intent://' + pfad + '#Intent;scheme=https;package=ch.publisheria.bring;end' : 'https://' + pfad;
+  document.getElementById('los').href = ziel;
+  fetch(seite).then(function (r) { return r.text(); }).then(function (t) {
+    var m = t.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    if (!m) return;
+    var d = JSON.parse(m[1]);
+    document.getElementById('gericht').textContent = d.name;
+    var ul = document.getElementById('liste');
+    (d.recipeIngredient || []).forEach(function (z) { var li = document.createElement('li'); li.textContent = z; ul.appendChild(li); });
+  }).catch(function () { document.getElementById('gericht').textContent = ''; });
+  setTimeout(function () { location.href = ziel; }, 300);
+})();
+</script></body></html>
